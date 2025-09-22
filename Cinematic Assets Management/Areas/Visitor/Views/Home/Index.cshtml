@@ -1,0 +1,278 @@
+﻿@model MovieWithData
+
+<div class="swiper mySwiper ">
+    <div class="swiper-wrapper">
+        @foreach (var movie in Model.Slider)
+        {
+            <div class="swiper-slide" style="background-image:url('@Url.Content($"~/visitor/assets/{movie.ImgUrl}")')"></div>
+        }
+
+
+    </div>
+    <!-- Navigation buttons -->
+    <div class="swiper-button-next"></div>
+    <div class="swiper-button-prev"></div>
+</div>
+@{
+
+    var statuses = new List<StatusOption>
+    {
+        new StatusOption { Id = MovieStatus.Available, Name = "Available" },
+        new StatusOption { Id = MovieStatus.Expired, Name = "Expired" },
+        new StatusOption { Id = MovieStatus.Upcoming, Name = "Upcoming" }
+    };
+}
+
+@* filter *@
+<section class="container my-5">
+    <!-- Section Title -->
+    <div class="text-center mb-4">
+        <h1 class="text-light fw-bold">🎬 Our Movies</h1>
+        <p class="text-secondary">Browse and filter movies by your preference</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-4">
+        <form>
+            <div class="input-group shadow-sm">
+                <input type="search" name="search" class="form-control" placeholder="Search movies...">
+                <button typeof="" class="btn btn-danger" type="submit">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Small Filter Toggle -->
+    <div class="mb-3 text-end">
+        <a class="text-light small text-decoration-none" data-bs-toggle="collapse" href="#filterPanel" role="button" aria-expanded="false" aria-controls="filterPanel">
+            <i class="bi bi-plus-circle"></i>Add Filters +
+        </a>
+    </div>
+
+    <!-- Filter Collapse Panel -->
+    <div class="collapse" id="filterPanel">
+        <div class="card p-3 bg-dark text-light shadow-sm">
+            <form class="row g-3">
+                <!-- Name -->
+                <div class="col-md-3">
+                    <label class="form-label">Movie Name</label>
+                    <input type="text" name="Name" value="@ViewBag.Name" class="form-control" placeholder="Enter name">
+                </div>
+
+                <!-- Price -->
+                <div class="col-md-3">
+                    <label class="form-label">Price</label>
+                    <input type="number" value="@ViewBag.Price" name="Price" class="form-control" placeholder="Enter Price">
+
+                </div>
+
+                <!-- Status -->
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="MovieStatus" class="form-select">
+                        <option value="">Any Status</option>
+                        @foreach (var status in statuses)
+                        {
+                            if (status.Id == ViewBag.MovieStatus)
+                            {
+                                <option selected value="@status.Id">@status.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@status.Id">@status.Name</option>
+                            }
+
+                        }
+                    </select>
+
+
+                </div>
+                <!-- Category -->
+                <div class="col-md-3">
+                    <label class="form-label">Cinema</label>
+                    <select name="Category" class="form-select">
+                        <option value="">Any Category</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            if (category.Id == ViewBag.Category)
+                            {
+                                <option selected value="@category.Id">@category.Name</option>
+                            }
+                            <option value="@category.Id">@category.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Cinema -->
+                <div class="col-md-3">
+                    <label class="form-label">Cinema</label>
+                    <select name="Cinema" class="form-select">
+                        <option value="">Any Cinema</option>
+                        @foreach (var cinema in Model.Cinemas)
+                        {
+                            if (cinema.Id == ViewBag.Cinema)
+                            {
+                                <option selected value="@cinema.Id">@cinema.Name</option>
+                            }
+
+                            <option value="@cinema.Id">@cinema.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Apply Filters Button -->
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-danger mt-2">
+                        <i class="bi bi-funnel"></i> Apply Filters
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+
+
+
+<div class="container mt-5">
+    <div class="row g-4">
+        @if (Model.Movies.Any())
+        {
+            @foreach (var movie in Model.Movies)
+            {
+                <div class="col-md-4">
+                    <div class="movie-card">
+                        <img src="~/visitor/assets/@movie.ImgUrl" alt="@movie.Name" class="movie-img">
+                        <div class="movie-overlay">
+                            <h5 class="text-white fw-bold text-xl">@movie.Name</h5>
+                            <p class="text-light small">
+                               
+                            </p>
+                            <p class="mb-1 text-white"><strong>Category </strong> @movie.Category?.Name</p>
+                            <p class="mb-1 text-white"><strong>Cinema</strong> @movie.Cinema?.Name</p>
+                            <p class="mb-1 text-white"><strong>Price</strong> $@movie.Price</p>
+                            <p class="mb-1 text-white"><strong>StartDate</strong> @movie.StartDate</p>
+                            <p class="mb-1 text-white"><strong>EndDate</strong> @movie.EndDate</p>
+
+                            <p class="mb-1 text-white">
+                                <strong>Status:</strong>
+                                @if (@movie.MovieStatus == MovieStatus.Available)
+                                {
+                                    <span class="badge bg-success">Available</span>
+                                }
+                                else if (@movie.MovieStatus == MovieStatus.Upcoming)
+                                {
+                                    <span class="badge bg-warning text-dark">Upcoming</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Expired</span>
+                                }
+                            </p>
+
+                            <br />
+
+                            <a href="/visitor/home/details/@movie.Id" class="btn btn-outline-info btn-sm custom-more-btn">
+                                ℹ More Details
+                            </a>
+                            <a href="@movie.TrailerUrl" target="_blank" class="btn btn-outline-light btn-sm mt-1 custom-trailer-btn">
+                                🎥 Watch Trailer
+                            </a>
+                        
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <h1 class="text-center text-light mb-2 display-3">No movies ... !</h1>
+        }
+    </div>
+</div>
+
+
+<nav aria-label="Movies pagination">
+    <ul class="pagination justify-content-center mt-4">
+        <!-- Previous -->
+        @if (ViewBag.CurrentPage != 1 && Model.Movies.Count > 0)
+        {
+            <li class="page-item cursor-pointer ">
+                <a class="page-link bg-dark text-light border-secondary m-1" href="/Visitor/home/index?search=@ViewBag.Search&page=@(ViewBag.CurrentPage - 1)&Name=@ViewBag.Name&Price=@ViewBag.Price&MovieStatus=@ViewBag.MovieStatus&Category=@ViewBag.Category&Cinema=@ViewBag.Cinem" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+        }
+
+        @for (int i = 1; i <= ViewBag.PageNumbers; i++)
+        {
+            if (ViewBag.CurrentPage == i)
+            {
+                <li class="page-item active cursor-pointer">
+                    <a class="page-link bg-danger border-danger text-light rounded-circle px-3 m-1 py-2" href="/Visitor/home/index?search=@ViewBag.Search&page=@i&Name=@ViewBag.Name&Price=@ViewBag.Price&MovieStatus=@ViewBag.MovieStatus&Category=@ViewBag.Category&Cinema=@ViewBag.Cinem">@i</a>
+                </li>
+            }
+            else
+            {
+                <li class="page-item cursor-pointer">
+                    <a class="page-link bg-dark border-secondary text-light rounded-circle px-3 m-1 py-2" href="/Visitor/home/index?search=@ViewBag.Search&page=@i&Name=@ViewBag.Name&Price=@ViewBag.Price&MovieStatus=@ViewBag.MovieStatus&Category=@ViewBag.Category&Cinema=@ViewBag.Cinem">@i</a>
+                </li>
+            }
+        }
+        <!-- Page bullets -->
+        <!-- Next -->
+        @if (ViewBag.PageNumbers != ViewBag.CurrentPage&& Model.Movies.Count>0)
+        {
+            <li class="page-item cursor-pointer">
+                <a class="page-link bg-dark text-light border-secondary m-1" href="/Visitor/home/index?search=@ViewBag.Search&page=@(ViewBag.CurrentPage + 1)&Name=@ViewBag.Name&Price=@ViewBag.Price&MovieStatus=@ViewBag.MovieStatus&Category=@ViewBag.Category&Cinema=@ViewBag.Cinem" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        }
+    </ul>
+</nav>
+
+
+
+
+
+@section Scripts {
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+           var swiper = new Swiper(".mySwiper", {
+            slidesPerView: 3,
+            spaceBetween: 30,
+            centeredSlides: true,
+            loop: true,
+            grabCursor: true,
+            navigation: {
+                nextEl: ".swiper-button-next",
+                prevEl: ".swiper-button-prev",
+            },
+            autoplay: {
+                delay: 1000, 
+                disableOnInteraction: false 
+            }
+        });
+
+        });
+
+
+    </script>
+}
+<script>
+
+    window.addEventListener("load", function() {
+       
+        setTimeout(function() {
+           
+            window.scrollTo({
+                top: 900,
+                behavior: "smooth" 
+            });
+        }, 0);
+    });
+</script>
